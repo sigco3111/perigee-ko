@@ -11,6 +11,7 @@ import { CELLS, R, cellAt, grid } from '../core/grid.ts';
 import { DEG, V3, add, angle, clamp, cross, dot, go, norm, scale, slerp, turnToward } from '../core/math.ts';
 import { check } from '../sim/bot.ts';
 import { type Enter, LEVEL, findPath } from '../sim/path.ts';
+import { ko, name as koName } from '../ui/ko.ts';
 import type { BotStep } from '../sim/types.ts';
 import { P2 } from '../sim/water.ts';
 import type { Walker, Whale, World } from '../sim/world.ts';
@@ -220,9 +221,9 @@ export class Planner {
   }
   /** It goes on with what it has begun; and where it has to turn to somebody else, or to another place, before that has been done, it says why. */
   private reason(a: Answer): Answer {
-    const w = this.w, b = w.walkers[a.who], B = this.bid, to = a.to ?? a.id ?? a.at; if (a.kind === 'watch') return a; const at = (x: string | V3) => this.place(x) ?? b.pos, lamp = this.lampOf(to)?.id ?? this.now?.lamp ?? undefined; if (lamp) this.take(a.who, lamp); this.bid = { who: a.who, to, on: a.id, lamp, fire: a.fire, open: this.gate(to)?.open, moon: a.kind === 'moon' }; { const x = w.walkers.find((x) => x !== b && x.state === 'wait' && x.goal && (x.goal.then?.target ?? x.goal.target) === to); if (x && !a.why && this.lampOf(to) && !w.def.lamps.find((l) => l.id === to)?.both /* (she waits there for the other) */) return { ...a, why: x.flame ? `${named(x)} cannot get there now.` : `${named(x)}’s lantern is out.` }; } if (!B || a.why || a.back || a.fire || a.lead) return a;
+    const w = this.w, b = w.walkers[a.who], B = this.bid, to = a.to ?? a.id ?? a.at; if (a.kind === 'watch') return a; const at = (x: string | V3) => this.place(x) ?? b.pos, lamp = this.lampOf(to)?.id ?? this.now?.lamp ?? undefined; if (lamp) this.take(a.who, lamp); this.bid = { who: a.who, to, on: a.id, lamp, fire: a.fire, open: this.gate(to)?.open, moon: a.kind === 'moon' }; { const x = w.walkers.find((x) => x !== b && x.state === 'wait' && x.goal && (x.goal.then?.target ?? x.goal.target) === to); if (x && !a.why && this.lampOf(to) && !w.def.lamps.find((l) => l.id === to)?.both /* (she waits there for the other) */) return { ...a, why: x.flame ? `${named(x)}는 지금 거기까지 갈 수 없어요.` : `${named(x)}의 손등불이 꺼졌어요.` }; } if (!B || a.why || a.back || a.fire || a.lead) return a;
     const o = w.walkers[B.who], V = [...w.boats, ...w.whales].find((x) => x.id === b.vessel), dry = !!V && a.id === V.id && B.on !== V.id && ('freed' in V ? V.stranded : !V.afloat); if (!dry && (this.won(B) || typeof B.to !== 'string' /* (that was only a step on the way) */ || (B.who === a.who && (B.to === to || angle(at(B.to), at(to)) * R < 1)))) return a;
-    const wheel = this.gate(to), boat = w.boats.some((x) => x.id === to), L = this.lampOf(B.to), name = L ? lampName(w, L.id) : this.gate(B.to) ? 'the wheel' : null; /* (by its name: after "there" the other lamp is what one thinks of) */ return { ...a, why: B.fire && B.who !== a.who ? `${named(o)}’s lantern is out.` : wheel ? (wheel.open ? 'The gate stands open.' : 'The gate is shut.') : dry ? ('freed' in V! ? 'He is aground.' : 'The boat is aground.') : boat ? 'The sea is in the way.' : L && this.under(L) ? `${name ? name[0].toUpperCase() + name.slice(1) : 'That lamp'} is under water now.` : B.who !== a.who && this.lampOf(to) && B.to === to ? `${named(b)} is nearer.` : `There is no way ${name ? 'to ' + name : 'there'} yet.` };
+    const wheel = this.gate(to), boat = w.boats.some((x) => x.id === to), L = this.lampOf(B.to), name = L ? lampName(w, L.id) : this.gate(B.to) ? '수문 바퀴' : null; /* (by its name: after "there" the other lamp is what one thinks of) */ return { ...a, why: B.fire && B.who !== a.who ? `${named(o)}’s lantern is out.` : wheel ? (wheel.open ? '성문이 열려 있어요.' : '성문이 닫혀 있어요.') : dry ? ('freed' in V! ? '고래가 좌초했어요.' : '배가 좌초했어요.') : boat ? '바다가 길을 막고 있어요.' : L && this.under(L) ? `${name ? ko(name) : '저 등불'}은 이제 물 밑에 있어요.` : B.who !== a.who && this.lampOf(to) && B.to === to ? `${named(b)}가 더 가까워요.` : `${name ? `${ko(name)}까지` : '거기까지'} 아직 길이 없어요.` };
   }
   /** Nothing gets anybody to a lamp from where they are, neither one moon nor the script: then by way of dry hills and other lamps, one water after another, or whatever has not been tried yet. */
   private *step(): Generator<void, Answer | null> {
@@ -313,8 +314,8 @@ export class Planner {
   private *light(who: number, l: World['lamps'][number]): Generator<void, Answer | null> {
     const w = this.w, b = w.walkers[who], g = b.goal, F = (w['fires'](b) as { id: string; at: V3 }[]).sort((p, q) => +(q.id === g?.target) - +(p.id === g?.target) || angle(p.at, b.pos) - angle(q.at, b.pos)), open = w['nearestFire'](b) as { id: string; at: V3; open: boolean } | null, base = { who, fire: true }; if (!F.length) return null;
     if (open?.open && this.can(b, open.id)) return g?.then && g.target === open.id && b.state !== 'wait' && !this.stalled(who) ? { ...base, kind: 'watch', at: open.at, id: open.id } : { ...base, kind: 'send', to: open.id, at: open.at, id: open.id };
-    const o = w.walkers.findIndex((x, i) => i !== who && x.flame && !x.vessel && !x.goal && this.can(x, l.id)); if (o >= 0) return { kind: 'go', who: o, to: l.id, at: l.at, id: l.id, why: `${named(b)}’s lantern is out.` };
-    for (const f of F.slice(0, 4)) { const s = yield* this.opens(who, f.id); if (s) return { ...s, fire: true }; } const k = w.walkers.findIndex((x, i) => i !== who && x.flame && !x.vessel); if (k >= 0) { const s = yield* this.opens(k, l.id); if (s) return { ...s, why: `${named(b)}’s lantern is out.` }; }
+    const o = w.walkers.findIndex((x, i) => i !== who && x.flame && !x.vessel && !x.goal && this.can(x, l.id)); if (o >= 0) return { kind: 'go', who: o, to: l.id, at: l.at, id: l.id, why: `${named(b)}의 손등불이 꺼졌어요.` };
+    for (const f of F.slice(0, 4)) { const s = yield* this.opens(who, f.id); if (s) return { ...s, fire: true }; } const k = w.walkers.findIndex((x, i) => i !== who && x.flame && !x.vessel); if (k >= 0) { const s = yield* this.opens(k, l.id); if (s) return { ...s, why: `${named(b)}의 손등불이 꺼졌어요.` }; }
     for (const f of F.slice(0, 3)) { const s = yield* this.ferry(who, f.at, f.id); if (s) return { ...s, fire: s.to === f.id }; } return null;
   }
   /** The sea on which every moon is tried out before it is asked for. */ private trial: Foresight;
@@ -633,6 +634,6 @@ export class Planner {
 const lastAt = <T>(a: T[], f: (x: T, k: number) => unknown) => { for (let k = a.length - 1; k >= 0; k--) if (f(a[k], k)) return k; return -1; }, last = <T>(a: T[], f: (x: T, k: number) => unknown): T | undefined => a[lastAt(a, f)];
 /** By the name it has, in the chapters where they have one: that is what stands beside it when it is looked for. */
 export const lampName = (w: World, id?: string): string | null => { const n = w.def.lamps.find((l) => l.id === id)?.name; return !n ? null : /^[A-Z]\w+(’|')s /.test(n) ? n : `the ${n[0].toLowerCase()}${n.slice(1)}`.replace('the the ', 'the '); };
-const UNDER = new Set<Walker['state']>(['walk', 'light', 'crank', 'hop', 'flee', 'swim']), named = (b: Walker) => b.id[0].toUpperCase() + b.id.slice(1);
+const UNDER = new Set<Walker['state']>(['walk', 'light', 'crank', 'hop', 'flee', 'swim']), named = (b: Walker) => koName(b.id);
 const str = (x: string | V3 | undefined) => (typeof x === 'string' ? x : undefined);
 

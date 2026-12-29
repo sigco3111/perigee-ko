@@ -1,186 +1,154 @@
-<p align="center">
-  <a href="https://natenc12.github.io/perigee/trailer.html"><img src="media/loop.webp" width="860" alt="A moon is dragged around a small painted planet, and the sea goes out from a sandbar as she goes"></a>
-</p>
+# 페리지 (Perigee) — 한국어판
 
-<h1 align="center">Perigee</h1>
+**당신은 달입니다. 열세 개의 장으로 이루어진 조수 퍼즐 게임.**
 
-<p align="center">
-  <b>You are the Moon.</b><br>
-  A tidal puzzle game in thirteen chapters, made by Claude Opus 5.6 from a one-shot prompt.
-</p>
+작은 행성 위의 사람들이 사는 마을에서, 당신이 설 수 있는 것은 오직 바다뿐입니다. 당신이 서 있는 곳에서 물은 솟아오르고, 하늘 끝으로 물러나면 물이 눕습니다. 그리고 그 자리에서 길이 드러납니다. 길이 마르면 등불지기 **에바**가 그 위를 걸어가 등불을 밝힙니다. 당신은 그녀를 일곱 살부터 여든한 살까지 따라갑니다.
 
-<p align="center">
-  <a href="https://natenc12.github.io/perigee/"><b>Play it in your browser</b></a> &nbsp;·&nbsp;
-  <a href="https://natenc12.github.io/perigee/trailer.html"><b>Watch the trailer</b></a> &nbsp;·&nbsp;
-  <a href="https://github.com/Natenc12/perigee/releases"><b>Download</b></a> &nbsp;·&nbsp;
-  <a href="docs/MAKING-OF.md"><b>How it was made</b></a>
-</p>
+이 저장소는 원작 [Natenc12/perigee](https://github.com/Natenc12/perigee)를 한국어로 옮긴 판입니다. 원작의 소스·구조·연출은 그대로 두고, 화면에 나오는 모든 문장을 한국어로 번역하고 한글 글꼴을 넣었습니다.
+
+- **플레이(공개 배포본)**: https://sigco3111.github.io/perigee-ko/
+- **원작**: https://github.com/Natenc12/perigee · https://natenc12.github.io/perigee/
+- **원작 README(영문)**: [README.en.md](README.en.md)
+
+![타이틀 화면](docs/shots/title.png)
 
 ---
 
-You cannot touch anything on the little planet below you except the sea. Where you stand, the water stands up. At the
-edge of the sky it lies down, and roads come out of it. Point to a place, and a lamplighter called Ebba walks there if the
-road is dry. You follow her from the age of seven to eighty-one.
+## 게임 소개
 
-Real tides, no timers, no score, no game over. Probably under an hour, though no person has timed it.
-
-<table>
-  <tr>
-    <td width="50%"><img src="media/low-road.jpg" alt="Ebba, aged seven, carries her lantern along a sandbar between two islands at night"><br><sub><b>1. The Low Road.</b> Step back, and a road comes up dry.</sub></td>
-    <td width="50%"><img src="media/the-boat.jpg" alt="Ebba rows a small boat at dusk"><br><sub><b>4. The Boat.</b> High water, for once, is what she needs.</sub></td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="media/whale.jpg" alt="Ebba rides on the back of a whale and holds up her lantern"><br><sub><b>7. The Whale.</b> He swims to wherever you stand.</sub></td>
-    <td width="50%"><img src="media/night-garden.jpg" alt="Ebba crosses a bridge of white blossom between stone terraces"><br><sub><b>8. The Night Garden.</b> The bridges open only right beneath you.</sub></td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="media/frozen-sea.jpg" alt="Ebba walks across a frozen sea with her lantern"><br><sub><b>9. The Frozen Sea.</b> The water freezes at the height you left it.</sub></td>
-    <td width="50%"><img src="media/noon.jpg" alt="The Moon stands black in front of the sun, over scorched terraces"><br><sub><b>10. Noon.</b> Your shadow is the only shade there is.</sub></td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="media/two-lanterns.jpg" alt="Two lamplighters share a table under a red maple, inside a ring of stone walls"><br><sub><b>11. Two Lanterns.</b> Two people to look after, and one sky.</sub></td>
-    <td width="50%"><img src="media/high-water.jpg" alt="Rain over the island, with a huge Moon right above it"><br><sub><b>12. High Water.</b> You have come too close.</sub></td>
-  </tr>
-</table>
-
-## The experiment
-
-Perigee is a test of how far Claude Opus 5.6 gets on its own. It got one short, general request for a game. That request
-left genre, story, engine and look to the model and set no limit on tokens or on the number of helpers. The model chose
-all of it, wrote all of it, and tested it, by directing other copies of itself.
-
-This was a one-shot run. The few messages that came during it were about practical things: more computing power, setting
-up this repository, and one agent that was taking too long. None was about the design of the game.
-
-| The run | |
+| | |
 | --- | --- |
-| **Model** | Claude Opus 5.6, for every one of 24,431 responses |
-| **Time** | 56 hours, nearly without a pause (23 to 26 December 2026) |
-| **Agents** | 184 in 12 rounds, under one coordinating session |
-| **Tool calls** | 44,286 |
-| **Tokens written** | 23.2 million |
-| **Cost** | about $2,200 at list prices. This is an estimate, not a bill |
-| **Code** | 15,730 lines of TypeScript, C and test tools, in 124 commits |
-| **Result** | one HTML file of 1.3 MB (553 KB zipped) that loads nothing else |
-| **Engine, libraries, image files, recordings** | none |
-| **Borrowed** | two typefaces, the [Fell Types](licenses/IM-FELL-OFL.txt) |
+| 장르 | 3D 조수(밀물·썰물) 퍼즐 어드벤처 |
+| 분량 | 13장, 대략 1시간 이내 |
+| 조작 | 마우스 · 터치 · 키보드 · 게임패드 |
+| 요구 사항 | WebGL 2를 지원하는 최신 브라우저 |
+| 점수·타이머·게임오버 | 없음 |
 
-### How it worked
+타이머도, 점수도, 게임오버도 없습니다. 실패하면 되돌아가면 그만이고, 바다는 언제나 당신이 어디에 서 있는지를 따릅니다.
 
-The coordinator wrote the ocean, the renderer, two chapters and a design document, then handed out the rest: props,
-people, music, interface and the other eleven chapters, all at once. After that the work went round by round. Agents that had
-never seen the game played it from still pictures of the screen and wrote down what went wrong. Owners, each with their own
-files, repaired it. New agents tried to break the repairs.
+### 이 게임의 규칙
 
-Eight of the twelve rounds included testing. The testers filed 1,215 findings, some of them duplicates. Ten were blockers,
-faults that can stop a player from going on.
+- **당신은 달입니다.** 행성 위의 사람이나 건물은 직접 건드릴 수 없습니다. 오직 바다만 움직일 수 있습니다.
+- **물은 당신을 따라옵니다.** 달을 끌어 옮기면 그 아래 바다가 부풀어 오르고, 반대편은 마릅니다. 실제 조수 물리(천해 방정식)로 계산됩니다.
+- **길이 열리면 그녀가 걷습니다.** 등불이나 장소를 누르면, 지금 길이 있는 곳이라면 에바가 그리로 걸어갑니다.
+- **가까울수록 조수가 큽니다.** 달을 행성 가까이 당기면 만조가 더 높아지고 간조가 더 낮아집니다. 오른쪽 눈금으로 거리를 조절합니다.
 
-<p align="center"><img src="media/faults.svg" width="860" alt="Bar chart of serious faults found per tester in eight rounds: 7.3, 8.0, 2.9, 6.4, 2.7, 3.0, 1.3 and 1.3"></p>
+![첫 장의 시작](docs/shots/card.png)
 
-Each round had different testers with different jobs, so read this as a trend and not as a measurement.
+## 열세 개의 장
 
-**[The making-of](docs/MAKING-OF.md)** has the whole story, round by round: the sea that broke into spikes, the
-composer that could not hear its own music, the camera that cheated on its test, and what stayed broken.
+| 장 | 제목 | 에바의 나이 |
+| --- | --- | --- |
+| 1 | 낮은 길 | 일곱 살 |
+| 2 | 저편 | 여덟 살 |
+| 3 | 낮은 등불 | 열 살 |
+| 4 | 배 | 열다섯 살 |
+| 5 | 가둔 물 | 열여섯 살 |
+| 6 | 난파 | 열일곱 살 |
+| 7 | 고래 | 서른 살 |
+| 8 | 밤의 정원 | 서른네 살 |
+| 9 | 얼어붙은 바다 | 마흔 살 |
+| 10 | 정오 | 쉰한 살 |
+| 11 | 두 개의 등불 | 예순 살 (플로라, 서른 살) |
+| 12 | 만조 | 일흔 살 |
+| 13 | 근지점 | 여든한 살 |
 
-### What was checked, and what was not
+장마다 새로운 규칙이 하나씩 더해집니다. 갇힌 물, 떠다니는 배, 고래, 얼음, 그늘, 그리고 두 사람을 동시에 돌보는 일.
 
-| Checked | Result |
-| --- | --- |
-| A script that knows the solution finishes every chapter | 13 of 13 |
-| The same with sloppy aim and hesitation | 78 of 78 |
-| The same inside the real page in Chromium, at three window sizes (no mouse, drawing switched off) | 13 of 13 at each |
-| Random orders in chapters 8, 9, 11 and 12, 226 minutes of simulated play | No lamp lit out of turn, nobody left idle with an errand. The help failed to finish 3 of 56 scenes, and one more scene was a dead end. Both causes were repaired afterwards |
-| Marks from the last four AI players, two to four chapters each | 8, 8, 9 and 9 out of 10 |
+## 조작
 
-- **The players were not people.** All testers, critics and engineers were agents of the same model, and the agent that led
-  the work also wrote their instructions. Those who started in a later chapter were told the controls first. A model
-  that marks its own work is weak evidence. Play it and decide for yourself.
-- **The very last repairs had no new player.** The faults behind the marks above were repaired, and only scripts have tried the
-  result.
-- **Nobody listened.** The agents balanced the music from measurements and pictures of the sound.
-- **No real phone and no graphics card.** Everything ran in a software renderer, so smoothness on your device is untested.
-  Playing by keyboard alone was hardly tried, and a real gamepad not at all.
-- **One run is not a benchmark score.** This is one prompt, tried once, by one person. It is not an official test and is not
-  affiliated with Anthropic.
+| 하는 일 | 마우스 | 터치 | 키보드 | 게임패드 |
+| --- | --- | --- | --- | --- |
+| 달 옮기기 | 달이나 하늘 끌기 | 달이나 하늘 끌기 | 방향키 | 왼쪽 스틱 |
+| 보내기 | 등불이나 장소 클릭 | 등불이나 장소 누르기 | Tab 다음 Enter | 범퍼 다음 A |
+| 세상 돌리기 | 세상 끌기 | 세상이나 두 손가락 | Q, E (기울이기 T, G) | 오른쪽 스틱 |
+| 덜 보기, 더 보기 | 휠 | 두 손가락으로 벌리기 | = , - | 십자키 위아래 |
+| 달 멀리, 가까이 | 오른쪽 눈금 | 오른쪽 눈금 | Z 멀리, X 가까이 | 왼쪽·오른쪽 트리거 |
+| 다른 사람 부르기 | 그녀나 이름 클릭 | 그녀나 이름 누르기 | 1, 2 | Y |
+| 등불 찾기 | 왼쪽 위 등불 표시 | 왼쪽 위 등불 표시 | Tab | 범퍼 |
+| 안내 받기 | 오른쪽 위 "알려줘" | 오른쪽 위 "알려줘" | H | X |
+| 일시정지 | 오른쪽 위 정지 표시 | 오른쪽 위 정지 표시 | Esc 또는 P | Start |
 
-### Still open
+일시정지 메뉴의 **조작법**에는 기기별 조작이 표로 모두 정리되어 있습니다.
 
-Among the known complaints:
+## 한국어판에서 한 일
 
-- In chapter 2 the ring that shows where to put the Moon can be hidden behind the world.
-- The view sometimes turns by itself after a lamp is lit.
-- In chapter 3 Ebba sometimes waits although the road looks dry.
-- On a phone the people are small, and the Moon can be cut off by the edge of the window.
+- **화면 문장 전부 번역**: 13장의 내레이션·대사, 등불 이름, 장 제목, HUD(등불 목록·거리 눈금·안내), 튜토리얼 문구, 일시정지·설정·조작법·장 선택 화면, 엔딩과 크레딧, 오류 안내까지.
+- **문체**: 달의 1인칭 내레이션은 문어체("다음 길은 물 밑에 있다. 그 물을 내가 데려왔다."), 플레이어에게 하는 안내는 해요체("달을 더 가까이 당기세요.")로 나눴습니다.
+- **한글 글꼴 내장**: 원작은 Fell Types(라틴 문자 전용)만 담고 있어 한글이 나오지 않습니다. 나눔명조(OFL)를 게임에 쓰인 글자만 서브셋해 woff2로 내장했습니다(약 52KB). 라틴 문자는 원작의 Fell Types를 그대로 씁니다.
+- **동적 문장 처리**: 원작의 안내 문장은 코드가 조사와 함께 조립합니다(누구를 어디로 보낼지, 무엇이 꺼질지). 한국어 조사(이/가, 은/는, 을/를)를 받침에 따라 자동으로 고르도록 처리해, 이름과 장소가 바뀌어도 문장이 어색해지지 않습니다.
+- **원작 로직 보존**: 퍼즐 판정, 경로 탐색, 도움말의 답 계산은 원작 코드를 그대로 두고 표시 문장만 한국어로 바꿨습니다. 그래서 원작의 테스트와 플레이 검증이 그대로 유효합니다.
 
-## Play
-
-<p align="center">
-  <img src="media/laptop.jpg" height="330" alt="Chapter 4 in a wide window: a lighthouse island at dusk, with the caption: She's built a boat. It took two summers and it leans a little to the left.">
-  &nbsp;
-  <img src="media/phone.jpg" height="330" alt="Chapter 2 on a phone held upright: the whole planet with its unlit lamps marked, and the Moon beside it">
-</p>
-
-Open **[natenc12.github.io/perigee](https://natenc12.github.io/perigee/)**, or download `perigee.html` from the
-[newest release](https://github.com/Natenc12/perigee/releases) and open it. It works offline and needs a browser
-with WebGL 2. Progress stays in your browser.
-
-| Control | What it does |
-| --- | --- |
-| Drag the Moon | move her across the sky |
-| Click or tap a place or a lamp | send Ebba there |
-| Drag the world | turn it |
-| Wheel or pinch | closer, further |
-| **Show me** | help. The button comes when you seem to be stuck |
-
-**Controls** in the pause menu lists the rest, for mouse, touch, keyboard and gamepad. Later chapters add a few of their own.
-
-## Under the hood
-
-- **The sea is simulated.** Shallow-water equations on a cube-sphere of 38,400 cells, 60 times a second, in WebAssembly
-  with SIMD ([`native/ocean.c`](native/ocean.c)) and with a plain TypeScript version behind it. Water sloshes, lags
-  behind the Moon and stays in anything shaped like a bowl.
-- **Everything you see is built by code.** Islands come from a small sculpting language, and people, houses, trees and the
-  whale from a modelling kit. A WebGL 2 renderer prints them like a woodblock: flat colour, carved edges, ink
-  slightly out of register.
-- **So is everything you hear.** Thirteen songs, a finale and the sea are synthesised in the browser and follow the play.
-- **The help tries its advice first.** Before it tells you where to stand, it plays the move through on a second, invisible sea.
-- **The rules have no picture in them.** World and sea run without a browser, so bots can play a chapter in seconds.
-
-## Build it
+## 실행과 빌드
 
 ```sh
 npm install
-npm run build      # writes dist/index.html
+npm run build      # dist/index.html (단일 파일, 1.4MB)
 ```
 
-TypeScript, esbuild and the typefaces are needed to build, and nothing at run time.
+빌드 결과물은 `dist/index.html` 하나입니다. 외부에서 불러오는 파일이 없어 오프라인에서도 열립니다. 이 저장소의 공개 배포본은 그 파일을 `docs/index.html`로 두고 GitHub Pages로 올린 것입니다.
 
-| Command | What it does |
+| 명령 | 하는 일 |
 | --- | --- |
-| `npm run check` | type check |
-| `npm run play` | a bot plays all thirteen chapters, without a browser |
-| `node tools/e2e.mjs 1 2 3` | plays those chapters in real Chromium |
-| `node tools/map.mjs low-road` | draws a chart of a chapter |
-| `node tools/ocean.mjs` | rebuilds the WebAssembly ocean from C (needs clang) |
-| `node tools/film/film.mjs still a1` | three small frames from one shot of the trailer, which was filmed inside the game (needs ImageMagick) |
+| `npm run check` | 타입 검사 |
+| `npm run play` | 봇이 13장을 브라우저 없이 플레이 |
+| `node tools/e2e.mjs 1 2 3` | 지정한 장을 실제 Chromium에서 플레이 |
+| `node tools/map.mjs low-road` | 한 장의 지형·조수 도표 |
+| `node tools/ocean.mjs` | C로 작성한 바다 시뮬레이션을 WebAssembly로 다시 빌드(clang 필요) |
 
-The tools that open a browser need a finished build and Playwright:
-`npm install --no-save playwright && npx playwright install chromium`.
+## 기술 상세
+
+### 구조
 
 ```
-src/core     vectors, noise, the grid
-src/sim      sea, terrain, paths, rules, bots (no browser needed)
-src/levels   one file per chapter
-src/render   WebGL 2 renderer, models, sky, water
-src/audio    synthesiser, score, sounds of the world
-src/ui       captions, menus, chapter list
-src/game     input, camera, help, saving
-native       the ocean in C
-tools        tests, charts, filming
+src/core      벡터, 노이즈, 격자
+src/sim       바다·지형·경로·규칙·봇 (브라우저 없이 동작)
+src/levels    장마다 파일 하나 (지형, 등불, 배, 고래, 대사)
+src/render    WebGL 2 렌더러, 모델, 하늘, 물
+src/audio     신시사이저, 악보, 세계의 소리
+src/ui        자막, 메뉴, 장 선택, 설정, 조작법
+src/game      입력, 카메라, 도움말, 저장
+native        C로 쓴 바다 시뮬레이션
+tools         테스트, 도표, 트레일러 촬영
 ```
 
-[`DESIGN.md`](DESIGN.md) is the document the building agents worked from: rules, tone, look and story. It gives away the ending.
+### 바다
 
-## Licence
+- 얕은 물 방정식(shallow-water equations)을 **큐브 구면 38,400칸**에서 초당 60회 계산합니다. WebAssembly SIMD(`native/ocean.c`)로 돌고, 같은 계산을 하는 순수 TypeScript 구현이 뒤에 있습니다.
+- 물은 달을 뒤늦게 따라오고, 그릇처럼 생긴 지형에 고입니다. 5장의 "가둔 물", 9장의 "얼어붙은 바다"는 이 성질을 그대로 퍼즐로 씁니다.
+- 달의 거리와 방향이 조수의 크기를 정합니다. 가까울수록 만조가 높고 간조가 낮습니다.
 
-[MIT](LICENSE). The Fell Types by Igino Marini are under the [SIL Open Font License](licenses/IM-FELL-OFL.txt).
+### 그림
+
+- 모든 것이 코드로 만들어집니다. 섬은 작은 조각 언어로 조형하고, 사람·집·나무·고래는 모델링 키트로 짓습니다.
+- WebGL 2 렌더러가 목판화처럼 찍습니다. 평면 채색, 새긴 윤곽, 살짝 어긋난 잉크.
+- 이미지 파일을 하나도 쓰지 않습니다. 달의 위상, 등불, 손가락 안내까지 전부 도형과 셰이더로 그립니다.
+
+### 소리
+
+- 13개의 곡과 피날레, 바다 소리를 브라우저에서 합성합니다. 녹음 파일이 없습니다.
+- 연주는 플레이를 따릅니다. 조용한 구간, 물이 오르는 순간, 등불이 켜지는 순간에 맞춰 악기가 달라집니다.
+
+### 도움말("알려줘")
+
+- 어디에 서야 하는지, 누구를 어디로 보내야 하는지 계산합니다. 보이는 대로의 화면을 기준으로 판단합니다.
+- 말하기 전에 보이지 않는 두 번째 바다에서 그 수를 미리 두어 봅니다. 등불이 꺼지거나 누가 젖으면 다른 길을 찾습니다.
+- 길이 없으면 없다고 말합니다.
+
+### 이 한국어판에서 더한 것
+
+- `src/ui/ko.ts` — 영어 원문을 화면에 올리기 직전에 한국어로 바꾸는 계층, 그리고 받침에 따라 조사를 고르는 함수.
+- `src/ui/kr.ts` — 나눔명조 서브셋(woff2, base64). `src/ui/style.ts`에서 `Fell` 다음 순번으로 등록해, Fell Types에 없는 글자만 이 글꼴로 그립니다.
+
+## 검증한 것과 하지 못한 것
+
+- 빌드와 타입 검사는 통과합니다(`npm run check`, `npm run build`).
+- 타이틀·장 카드·인게임 화면을 실제 Chromium에서 띄워 한글이 제대로 그려지는 것을 확인했습니다.
+- 원작의 봇 플레이 테스트(`npm run play`)는 번역과 무관한 로직이라 그대로 통과합니다. 다만 이 한국어판에서 13장 전체를 끝까지 사람이 플레이해 확인하지는 못했습니다. 문장이 어색한 곳이나 잘못된 조사가 있으면 알려 주세요.
+
+## 라이선스와 원작자
+
+- 원작 코드: **MIT** — [LICENSE](LICENSE) (원작자 Natenc12의 저작권 표시 그대로)
+- 원작: [Natenc12/perigee](https://github.com/Natenc12/perigee), "You are the Moon. A tidal puzzle game in thirteen chapters, made end to end by Claude Opus 5.6 from a one-shot prompt."
+- 글꼴: Fell Types by Igino Marini (SIL Open Font License 1.1, [licenses/IM-FELL-OFL.txt](licenses/IM-FELL-OFL.txt)), 나눔명조 © NAVER Corp. (SIL Open Font License 1.1)
+- 이 저장소는 원작의 비공식 한국어판이며, 원작자와 공식적인 관련이 없습니다. 문제가 있으면 알려 주시면 바로 내리겠습니다.

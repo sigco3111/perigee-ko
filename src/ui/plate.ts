@@ -4,6 +4,7 @@ import { PALETTES } from '../render/palette.ts';
 import { MARE, cutPath, figure, litPath, phaseOf } from './glyphs.ts';
 import { ageAt } from './almanac.ts';
 import { cap, esc, h, typo, words, yearLine, type Ctx, type Wait } from './core.ts';
+import { ko } from './ko.ts';
 import { brush } from './print.ts';
 import { inks, mix } from './tones.ts';
 
@@ -26,7 +27,7 @@ export class Plates {
   private loadS: Sheet; private cardS: Sheet; private k = 0; private shownK = 0; private loading = false; private offK: (() => void) | null = null; private lit: SVGPathElement; private moonEl: HTMLElement; private waiters: (() => void)[] = [];
   private hold: Wait | null = null; private openAt = 0; active = false; private settleT = 0;
   constructor(private c: Ctx) {
-    this.loadS = new Sheet(c, 'loading'); this.cardS = new Sheet(c, 'card'); this.loadS.el.setAttribute('role', 'progressbar'); this.loadS.el.setAttribute('aria-label', 'Loading'); this.loadS.el.style.color = '#f3ecd9';
+    this.loadS = new Sheet(c, 'loading'); this.cardS = new Sheet(c, 'card'); this.loadS.el.setAttribute('role', 'progressbar'); this.loadS.el.setAttribute('aria-label', '불러오는 중'); this.loadS.el.style.color = '#f3ecd9';
     this.moonEl = h('div', 'load', `<svg class="moon" viewBox="-26 -26 52 52" aria-hidden="true"><g transform="rotate(-20)"><circle class="m-dark" r="23.4"/><path class="m-lit"/><circle class="m-rim" r="23.4"/></g></svg>`); this.lit = this.moonEl.querySelector('.m-lit')!; this.loadS.inn.append(this.moonEl); c.root.append(this.loadS.el); // the card goes above the menus (`front`), the loading plate below them, so that its moon can rise into the title
     this.cardS.el.addEventListener('pointerdown', () => this.skip()); addEventListener('resize', () => { for (const s of [this.loadS, this.cardS]) if (s.up) s.paint(s.colour, 3); });
   }
@@ -48,8 +49,8 @@ export class Plates {
 
   async card(def: LevelDef, count = 13): Promise<void> {
     const i = def.n - 1, p = inks(PALETTES[def.palette], def.palette), el = this.cardS.el, from = phaseOf(Math.max(0, i - 1), count), to = phaseOf(i, count), two = def.walkers.length > 1; this.active = true; this.openAt = performance.now(); clearTimeout(this.settleT);
-    el.classList.remove('show', 'gone'); el.style.color = p.text; el.style.setProperty('--seal', p.fig); el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', `Chapter ${words(def.n)}. ${def.title}. ${def.year}`);
-    this.cardS.inn.innerHTML = `<div class="disc"><svg viewBox="-26 -26 52 52" aria-hidden="true"><g transform="rotate(-20)"><path fill="${p.dark}" d="${cutPath(23.4, Math.PI, 4)}"/><clipPath id="pg-lit"><path class="lp"/></clipPath><path class="lp" fill="${p.lit}"/><path clip-path="url(#pg-lit)" fill="${mix(p.lit, mix(p.dark, '#a08a5c', 0.6), 0.15)}" d="${MARE}"/></g></svg></div><div class="txt"><p class="n">${cap(words(def.n))}</p><h2 class="ti cn">${esc(typo(def.title))}</h2><p class="yr${two ? ' two' : ''}">${figure(ageAt(i))}${two ? figure('flora', 'flo') : ''}${yearLine(def.year)}</p></div>
+    el.classList.remove('show', 'gone'); el.style.color = p.text; el.style.setProperty('--seal', p.fig); el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', `${def.n}장. ${ko(def.title)}. ${ko(def.year)}`);
+    this.cardS.inn.innerHTML = `<div class="disc"><svg viewBox="-26 -26 52 52" aria-hidden="true"><g transform="rotate(-20)"><path fill="${p.dark}" d="${cutPath(23.4, Math.PI, 4)}"/><clipPath id="pg-lit"><path class="lp"/></clipPath><path class="lp" fill="${p.lit}"/><path clip-path="url(#pg-lit)" fill="${mix(p.lit, mix(p.dark, '#a08a5c', 0.6), 0.15)}" d="${MARE}"/></g></svg></div><div class="txt"><p class="n">${def.n}장</p><h2 class="ti cn">${esc(typo(ko(def.title)))}</h2><p class="yr${two ? ' two' : ''}">${figure(ageAt(i))}${two ? figure('flora', 'flo') : ''}${yearLine(ko(def.year))}</p></div>
       <div class="kento" aria-hidden="true">${['tl', 'tr', 'br', 'bl'].map((k) => `<svg class="${k}" viewBox="0 0 24 24"><path d="M1.2 22.6 1 1 22.4 1.1"/></svg>`).join('')}</div><div class="wait"><svg viewBox="-26 -26 52 52" aria-hidden="true"><path class="m-lit"/></svg></div>`;
     const lit = [...el.querySelectorAll('.disc .lp')], cut = (a: number) => { const d = cutPath(23.4, a, 7); for (const l of lit) l.setAttribute('d', d); }; cut(from); this.fit(); this.cardS.paint(p.ground, 11 + i); await this.cardS.cover(); if (this.loadS.up) { void this.loadS.lift(0); }
     void el.offsetWidth; el.classList.add('show'); let t = 0; const off = this.c.clock.add((dt) => { t += dt; const u = this.c.calm() ? 1 : Math.min(1, t / 1.5), e = u * u * (3 - 2 * u); cut(i === 0 ? to * (0.2 + 0.8 * e) : from + (to - from) * e); if (u >= 1) off(); });

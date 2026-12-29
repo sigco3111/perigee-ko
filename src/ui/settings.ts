@@ -6,20 +6,20 @@ import { fades, paperTile, ring, trim } from './print.ts';
 
 type Opt = [value: Settings[keyof Settings], label: string];
 const ROWS: { k: keyof Settings; label: string; opts?: Opt[] }[] = [
-  { k: 'music', label: 'Music' }, { k: 'sound', label: 'Sound' },
-  { k: 'text', label: 'Text', opts: [['normal', 'Normal'], ['large', 'Large']] },
-  { k: 'motion', label: 'Motion', opts: [['full', 'Full'], ['calm', 'Calm']] },
-  { k: 'rings', label: 'Tide rings', opts: [['dragging', 'While moving'], ['always', 'Always'], ['never', 'Never']] },
-  { k: 'quality', label: 'Picture', opts: [['auto', 'Auto'], ['high', 'High'], ['medium', 'Medium'], ['low', 'Low']] },
-  { k: 'hints', label: 'Prompts', opts: [[true, 'On'], [false, 'Off']] },
+  { k: 'music', label: '음악' }, { k: 'sound', label: '소리' },
+  { k: 'text', label: '글자', opts: [['normal', '보통'], ['large', '크게']] },
+  { k: 'motion', label: '움직임', opts: [['full', '전체'], ['calm', '차분히']] },
+  { k: 'rings', label: '조수 고리', opts: [['dragging', '움직일 때'], ['always', '항상'], ['never', '안 함']] },
+  { k: 'quality', label: '화질', opts: [['auto', '자동'], ['high', '높음'], ['medium', '중간'], ['low', '낮음']] },
+  { k: 'hints', label: '안내', opts: [[true, '켬'], [false, '끔']] },
 ];
 export class SettingsPanel implements Panel {
-  el = h('section', 'screen modal set night', '', { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Settings' }); cur: HTMLElement | null = null;
+  el = h('section', 'screen modal set night', '', { role: 'dialog', 'aria-modal': 'true', 'aria-label': '설정' }); cur: HTMLElement | null = null;
   private leaf = h('div', 'leaf'); private rows = h('div', 'rows'); private markEl = h('span', 'mark', figure('child')); private end = h('div', 'end'); private asking = false; private fades = fades(this.rows);
   constructor(private c: Ctx, private done: () => void, private changed: () => void, controls: () => void) {
-    this.leaf.style.backgroundImage = paperTile(); trim(this.leaf, 12); this.leaf.append(h('h2', 'cn', 'Settings'), this.rows, this.end, this.markEl); this.el.append(h('div', 'wash'), this.leaf);
+    this.leaf.style.backgroundImage = paperTile(); trim(this.leaf, 12); this.leaf.append(h('h2', 'cn', '설정'), this.rows, this.end, this.markEl); this.el.append(h('div', 'wash'), this.leaf);
     for (const r of ROWS) this.rows.append(r.opts ? this.choice(r.k, r.label, r.opts) : this.slider(r.k as 'music' | 'sound', r.label));
-    const row = h('div', 'row', '<span class="lab"><span>Controls</span></span>'), go = h('button', 'go', '<span>Look them up</span>', { 'data-f': '', 'aria-label': 'Look up the controls' }); go.onclick = controls; row.append(go); this.rows.append(row, h('p', 'about', 'Perigee. A lamplighter, a moon, thirteen nights. Everything in it is made in code, and set in the Fell Types, after Igino Marini. What you have lit is remembered by this browser and by nobody else.')); this.foot();
+    const row = h('div', 'row', '<span class="lab"><span>조작법</span></span>'), go = h('button', 'go', '<span>조작법 보기</span>', { 'data-f': '', 'aria-label': '조작법 보기' }); go.onclick = controls; row.append(go); this.rows.append(row, h('p', 'about', '페리지. 등불지기, 달, 그리고 열세 개의 밤. 이 안의 모든 것은 코드로 만들어졌고, 글자는 이지노 마리니의 Fell 서체를 따랐습니다. 밝힌 등불은 이 브라우저만 기억하고, 다른 누구도 기억하지 않습니다.')); this.foot();
     this.rows.addEventListener('scroll', () => { if (this.cur && this.rows.contains(this.cur)) this.stand(this.cur, true); }, { passive: true });
   }
   back = () => { if (this.asking) { this.asking = false; this.foot('erase'); } else this.done(); };
@@ -45,12 +45,12 @@ export class SettingsPanel implements Panel {
   }
   first = () => { this.asking = false; this.foot(); this.sync(); return this.rows.querySelector<HTMLElement>('.sl'); };
   private foot(focus?: 'erase') {
-    this.end.replaceChildren(); const back = h('button', 'back', '<span>Done</span>', { 'data-f': '' }); back.onclick = () => { this.c.host.sound('back'); this.done(); };
+    this.end.replaceChildren(); const back = h('button', 'back', '<span>완료</span>', { 'data-f': '' }); back.onclick = () => { this.c.host.sound('back'); this.done(); };
     if (this.asking) {
-      const q = h('div', 'ask-erase', '<p>Erase every chapter?</p>', { role: 'group', 'aria-label': 'Erase every chapter?' }), keep = h('button', '', '<span>Keep them</span>', { 'data-f': '' }), yes = h('button', '', '<span>Erase</span>', { 'data-f': '' });
-      keep.onclick = () => { this.c.host.sound('back'); this.asking = false; this.foot('erase'); }; yes.onclick = () => { this.c.host.sound('press'); this.asking = false; this.c.host.erase(); this.changed(); this.foot(); const p = this.end.querySelector('button')!; p.innerHTML = '<span>Erased</span>'; p.disabled = true; this.c.nav.focus(this.end.querySelector<HTMLElement>('.back'), true); };
+      const q = h('div', 'ask-erase', '<p>모든 장을 지울까요?</p>', { role: 'group', 'aria-label': '모든 장을 지울까요?' }), keep = h('button', '', '<span>그대로 두기</span>', { 'data-f': '' }), yes = h('button', '', '<span>지우기</span>', { 'data-f': '' });
+      keep.onclick = () => { this.c.host.sound('back'); this.asking = false; this.foot('erase'); }; yes.onclick = () => { this.c.host.sound('press'); this.asking = false; this.c.host.erase(); this.changed(); this.foot(); const p = this.end.querySelector('button')!; p.innerHTML = '<span>지웠습니다</span>'; p.disabled = true; this.c.nav.focus(this.end.querySelector<HTMLElement>('.back'), true); };
       q.append(keep, yes); this.end.append(q, back); this.c.nav.focus(keep, true);
-    } else { const er = h('button', 'erase', '<span>Erase progress</span>', { 'data-f': '' }); er.onclick = () => { this.c.host.sound('press'); this.asking = true; this.foot(); }; this.end.append(er, back); if (focus) this.c.nav.focus(er, true); }
+    } else { const er = h('button', 'erase', '<span>기록 지우기</span>', { 'data-f': '' }); er.onclick = () => { this.c.host.sound('press'); this.asking = true; this.foot(); }; this.end.append(er, back); if (focus) this.c.nav.focus(er, true); }
   }
   mark = (e: HTMLElement) => {
     this.el.querySelectorAll('.now').forEach((x) => x.classList.remove('now')); const row = e.closest<HTMLElement>('.row'), R = this.rows; (row ?? e).classList.add('now');

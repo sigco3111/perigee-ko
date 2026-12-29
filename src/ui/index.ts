@@ -18,6 +18,7 @@ import { css } from './style.ts';
 import { PAPER, pale, tones } from './tones.ts';
 import type { Device } from './verbs.ts';
 import { Voice } from './voice.ts';
+import { ko } from './ko.ts';
 import { Wordmark } from './wordmark.ts';
 
 const markOn = (box: HTMLElement, mark: HTMLElement) => (e: HTMLElement) => { box.querySelectorAll('.now').forEach((x) => x.classList.remove('now')); e.classList.add('now'); mark.style.transform = `translate(${e.offsetLeft}px,${(e.offsetTop + e.offsetHeight / 2 - mark.offsetHeight * 0.54).toFixed(1)}px)`; };
@@ -48,15 +49,15 @@ export function createUi(): Ui {
   function fillTitle() {
     const p = host.progress, L = host.levels, done = p.done ?? {}, any = p.unlocked > 0 || Object.keys(done).length > 0, last = lastPlayed(), at = p.finished ? last : (() => { let i = last; while (i < p.unlocked && done[L[i]?.id]) i++; return i; })() /* (the first one from there that has not been finished) */, go = (i: number) => { title.el.inert = true; host.begin(i); }; // one press, one chapter: the menu goes dead until it has been answered
     titleMenu.replaceChildren(titleMark); titleMark.innerHTML = figure(ageAt(any && !(p.finished && !p.last) ? at : 0)); title.el.inert = false; // when the story is over she is seven again
-    if (!any) titleMenu.append(button('Begin', () => go(0))); else if (!p.finished || p.last > 0) titleMenu.append(button(`Continue<i>${esc(typo(L[at].title))}</i>`, () => go(at)));
-    if (p.finished) titleMenu.append(button('Wander', () => openChapters(at, true), p.last > 0 ? 'minor' : '', null)); titleMenu.append(button('Chapters', () => openChapters(at), 'minor', null)); if (p.finished) titleMenu.append(button('Begin again', () => go(0), 'minor'));
-    titleMenu.append(button('Settings', openSettings, 'minor', null)); word.aloof = p.finished ? 210 : 0;
+    if (!any) titleMenu.append(button('시작', () => go(0))); else if (!p.finished || p.last > 0) titleMenu.append(button(`계속<i>${esc(typo(ko(L[at].title)))}</i>`, () => go(at)));
+    if (p.finished) titleMenu.append(button('거닐기', () => openChapters(at, true), p.last > 0 ? 'minor' : '', null)); titleMenu.append(button('장', () => openChapters(at), 'minor', null)); if (p.finished) titleMenu.append(button('처음부터', () => go(0), 'minor'));
+    titleMenu.append(button('설정', openSettings, 'minor', null)); word.aloof = p.finished ? 210 : 0;
   }
   /** What the end plate says. It is set as soon as the last lamp burns, unseen, so that the closing words know what room it will leave them. */
   let setFor: LevelDef | null = null; const set = (d: LevelDef, isLast: boolean, r?: Host['progress']['done'][string]) => {
-    setFor = d; const i = d.n - 1, leaf = doneP.el.querySelector<HTMLElement>('.leaf')!, nx = host.levels[i + 1], menu = h('nav', 'menu', '', { 'aria-label': 'What next' });
-    leaf.innerHTML = `${SEAL}${moon(phaseOf(i, host.levels.length || 13))}<h2 class="ti cn">${esc(typo(d.title))}</h2><p class="yr">${yearLine(d.year)}</p>${r ? `<p class="nt">${took(d, r)}</p>` : ''}`;
-    menu.append(button(isLast || !nx ? 'Go on' : `Next: <i>${esc(typo(nx.title))}</i>`, () => host.next(), 'big'), button('Once more', () => host.restart()), button('Leave to title', () => host.toTitle(), 'leave')); leaf.append(menu);
+    setFor = d; const i = d.n - 1, leaf = doneP.el.querySelector<HTMLElement>('.leaf')!, nx = host.levels[i + 1], menu = h('nav', 'menu', '', { 'aria-label': '다음' });
+    leaf.innerHTML = `${SEAL}${moon(phaseOf(i, host.levels.length || 13))}<h2 class="ti cn">${esc(typo(ko(d.title)))}</h2><p class="yr">${yearLine(ko(d.year))}</p>${r ? `<p class="nt">${took(d, r)}</p>` : ''}`;
+    menu.append(button(isLast || !nx ? '계속' : `다음: <i>${esc(typo(ko(nx.title)))}</i>`, () => host.next(), 'big'), button('한 번 더', () => host.restart()), button('처음 화면으로', () => host.toTitle(), 'leave')); leaf.append(menu);
   };
   /** The last chapter ends without one, and so does wandering about. */
   const plate = () => { const w = host.world, d = w?.def; if (!w?.complete || !d || d.flora || free || wordOn) return null; if (setFor !== d) set(d, d.n >= host.levels.length, host.progress.done[d.id]); return doneP.el.querySelector('.slip')!.getBoundingClientRect(); };
@@ -67,7 +68,7 @@ export function createUi(): Ui {
       root.append(note); hud = new Hud(c); voice = new Voice(c, (g) => hud.prompted(g));
       // title
       word = new Wordmark(clock, c.calm, { touchable: true }); const el = h('section', 'screen title night', '<div class="wash"></div>', { 'aria-label': 'Perigee' }), entry = h('div', 'entry'), h1 = h('h1', '', '<span class="vh">Perigee</span>'); h1.append(word.el); titleMenu = h('nav', 'menu', '', { 'aria-label': 'Title' }); titleMark = h('span', 'mark');
-      entry.append(h1, h('p', 'def', '<i>n.</i> the point at which the Moon comes closest to the Earth.'), titleMenu); el.append(entry); title = { el, first: () => titleMenu.querySelector('button'), mark: (e) => { if (titleMenu.contains(e)) markOn(titleMenu, titleMark)(e); } };
+      entry.append(h1, h('p', 'def', '<i>n.</i> 달이 지구에 가장 가까워지는 점.'), titleMenu); el.append(entry); title = { el, first: () => titleMenu.querySelector('button'), mark: (e) => { if (titleMenu.contains(e)) markOn(titleMenu, titleMark)(e); } };
       // pause
       const pe = h('section', 'screen modal pause night', '<div class="wash"></div>', { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Paused' }), body = h('div', 'body', '<h2 class="ti cn"></h2><p class="yr"></p>'); pauseMenu = h('nav', 'menu', '', { 'aria-label': 'Paused' }); pauseMark = h('span', 'mark'); body.append(pauseMenu); pe.append(body);
       pauseP = { el: pe, first: () => pauseMenu.querySelector('button'), back: () => host.resume(), key: (k) => { if (k !== 'p' && k !== 'P') return false; host.sound('back'); host.resume(); return true; }, mark: (e) => { markOn(pauseMenu, pauseMark)(e); if (!nav.pointing) e.scrollIntoView({ block: 'nearest' }); } };
@@ -98,8 +99,8 @@ export function createUi(): Ui {
     pause(on) {
       if (!on) { const at = nav.stack.indexOf(pauseP); if (at >= 0) { for (const p of nav.stack.slice(at).reverse()) if (p !== doneP) nav.close(p); held(); } return; } // the end plate may have arrived meanwhile, above or below: it stays
       if (nav.stack.includes(pauseP)) return;
-      const d = def, i = d ? d.n - 1 : 0; pauseP.el.querySelector('.ti')!.textContent = d ? typo(d.title) : 'Paused'; pauseP.el.querySelector('.yr')!.innerHTML = free ? 'Wandering' : d ? yearLine(d.year) : ''; pauseMark.innerHTML = figure(ageAt(i));
-      pauseMenu.replaceChildren(pauseMark, button('Resume', () => host.resume(), '', 'back'), ...(host.alone ? [button('Just the picture', () => host.alone!(), 'minor')] : []), ...(host.full ? [button(host.full.on ? 'Leave full screen' : 'Full screen', () => host.full?.toggle(), 'minor full')] : []), button(free ? 'Wander elsewhere' : 'Chapters', () => openChapters(d ? d.n - 1 : 0, free), 'minor', null), button('Controls', openControls, 'minor', null), button('Settings', openSettings, 'minor', null), button(free ? 'Start over' : 'Restart chapter', () => host.restart(), 'minor'), button('Leave to title', () => host.toTitle(), 'minor')); pauseP.cur = null; nav.open(pauseP); held();
+      const d = def, i = d ? d.n - 1 : 0; pauseP.el.querySelector('.ti')!.textContent = d ? typo(ko(d.title)) : '일시정지'; pauseP.el.querySelector('.yr')!.innerHTML = free ? '거니는 중' : d ? yearLine(ko(d.year)) : ''; pauseMark.innerHTML = figure(ageAt(i));
+      pauseMenu.replaceChildren(pauseMark, button('계속하기', () => host.resume(), '', 'back'), ...(host.alone ? [button('그림만 보기', () => host.alone!(), 'minor')] : []), ...(host.full ? [button(host.full.on ? '전체 화면 끄기' : '전체 화면', () => host.full?.toggle(), 'minor full')] : []), button(free ? '다른 곳 거닐기' : '장', () => openChapters(d ? d.n - 1 : 0, free), 'minor', null), button('조작법', openControls, 'minor', null), button('설정', openSettings, 'minor', null), button(free ? '처음부터' : '이 장 다시 시작', () => host.restart(), 'minor'), button('처음 화면으로', () => host.toTitle(), 'minor')); pauseP.cur = null; nav.open(pauseP); held();
     },
     complete(d, isLast, run) {
       voice.hint(null); set(d, isLast, run ?? host.progress.done[d.id]); voice.linger(); doneP.cur = null; hud.show(false); nav.open(doneP); held(); window.setTimeout(() => { if (nav.top === doneP) host.sound('press'); }, 1080);
@@ -110,7 +111,7 @@ export function createUi(): Ui {
       const o = { left: 0, right: 0, top: 0, bottom: 0 }; if (nav.top !== doneP) return o; const s = doneP.el.querySelector<HTMLElement>('.slip')!, r = s.getBoundingClientRect();
       if (innerWidth > innerHeight) o.right = Math.min(1, Math.max(0, (innerWidth - r.left) / innerWidth)); else o.bottom = Math.min(1, Math.max(0, (innerHeight - r.top) / innerHeight)); return o;
     },
-    bare(on) { root.classList.toggle('bare', on); noteT?.end(); noteT = null; note.classList.remove('on'); if (!on) return; const d = c.device(); note.textContent = d === 'touch' ? 'Tap to come back' : d === 'keys' ? 'V to come back' : d === 'pad' ? 'A to come back' : 'Click to come back'; note.classList.add('on'); const t = (noteT = clock.wait(3.4, true)); void t.p.then(() => { if (noteT === t) note.classList.remove('on'); }); }, // (told in pictures shown: on a slow card it would have been over before the menu had gone)
+    bare(on) { root.classList.toggle('bare', on); noteT?.end(); noteT = null; note.classList.remove('on'); if (!on) return; const d = c.device(); note.textContent = d === 'touch' ? '눌러서 돌아가기' : d === 'keys' ? 'V 키로 돌아가기' : d === 'pad' ? 'A 버튼으로 돌아가기' : '클릭해서 돌아가기'; note.classList.add('on'); const t = (noteT = clock.wait(3.4, true)); void t.p.then(() => { if (noteT === t) note.classList.remove('on'); }); }, // (told in pictures shown: on a slow card it would have been over before the menu had gone)
     room: () => (wordOn ? free_ : null),
     busy: () => nav.busy || plates.active, hushed: () => nav.hushed && !plates.active,
   };

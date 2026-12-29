@@ -1,15 +1,16 @@
 import { DISPLAY, ITALIC, ROMAN } from './fonts.ts';
+import { KOREAN } from './kr.ts';
 const face = (fam: string, data: string, style = 'normal') => `@font-face{font-family:"${fam}";font-style:${style};font-weight:400;font-display:block;src:url(data:font/woff2;base64,${data}) format("woff2")}`;
 
 /** The notice lives in the string so that it survives a minifier that drops comments. */
 const OFL = '/* The Fell Types: IM FELL Great Primer and IM FELL French Canon. Copyright (c) 2010, Igino Marini (www.iginomarini.com). Subset. Licensed under the SIL Open Font License, Version 1.1: https://openfontlicense.org */';
 export const css = () => `${OFL}
-${face('Fell', ROMAN)}${face('Fell', ITALIC, 'italic')}${face('Fell Canon', DISPLAY)}
+${face('Fell', ROMAN)}${face('Fell', ITALIC, 'italic')}${face('Fell Canon', DISPLAY)}${face('KR', KOREAN)}
 .pg{--paper:#f3ecd9;--ink:#0b1533;--indigo:#1d2c5c;--seal:#c8432f;--warm:#ffb552;--fg:var(--paper);--halo:11,20,48;--wash:9,18,44;
   --key:11,20,48;--say:#f3ecd9;--say-w:14,28,64;--deep:9,18,44; /* set per chapter: see tones.ts */
   --fs:clamp(16.5px,calc(8px + .55vw + .4vh),26px);--st:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);
   --ml:max(6.6vw,calc(var(--sl) + 24px));--mr:max(6.6vw,calc(var(--sr) + 24px));--mb:max(6vh,calc(var(--sb) + 18px));--mt:max(5vh,calc(var(--st) + 16px));
-  position:fixed;inset:0;z-index:20;overflow:hidden;pointer-events:none;color:var(--fg);font:400 var(--fs)/1.42 Fell,"IM FELL Great Primer",Georgia,serif;font-kerning:normal;font-synthesis:none;
+  position:fixed;inset:0;z-index:20;overflow:hidden;pointer-events:none;color:var(--fg);font:400 var(--fs)/1.42 Fell,"KR","IM FELL Great Primer",Georgia,serif;font-kerning:normal;font-synthesis:none;
   -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;-webkit-user-select:none;user-select:none;-webkit-text-size-adjust:100%;text-align:left;letter-spacing:.002em;color-scheme:dark;forced-color-adjust:none}
 .pg{--full:100vh}@supports (height:100dvh){.pg{--full:100dvh}}
 .pg[data-text=large]{--fs:clamp(20.5px,calc(10px + .7vw + .5vh),33px)}
@@ -19,7 +20,7 @@ ${face('Fell', ROMAN)}${face('Fell', ITALIC, 'italic')}${face('Fell Canon', DISP
 .pg button:disabled{cursor:default}
 .pg svg{display:block;overflow:visible}.pg i,.pg em{font-style:italic}
 .pg [hidden]{display:none!important}
-.pg .cn{font-family:"Fell Canon",Fell,Georgia,serif;letter-spacing:-.006em}
+.pg .cn{font-family:"Fell Canon",Fell,"KR",Georgia,serif;letter-spacing:-.006em}
 .pg .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .m-dark{fill:transparent}.m-lit{fill:currentColor}.m-mare{fill:none}.m-rim{fill:none;stroke:currentColor;stroke-width:.9;opacity:.55}
 .fig{fill:var(--seal)}

@@ -4,14 +4,15 @@ import type { Age } from '../sim/types.ts';
 import { ARROW, LAMP, figure, moon, phaseOf } from './glyphs.ts';
 import { esc, h, span, took, words, yearLine, type Ctx, type Panel } from './core.ts';
 import { paperTile, trim } from './print.ts';
+import { ko } from './ko.ts';
 
 const AGES: Age[] = ['child', 'youth', 'woman', 'elder', 'old'];
 export const ageAt = (index: number): Age => (index < 3 ? 'child' : index < 6 ? 'youth' : index < 9 ? 'woman' : index < 11 ? 'elder' : 'old');
 export class Almanac implements Panel {
   el = h('section', 'screen modal alm night', '', { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Chapters' }); cur: HTMLElement | null = null;
-  private scroll = h('div', 'scroll'); private strip = h('div', 'strip'); private walker = h('div', 'walker', AGES.map((a) => figure(a, 'a-' + a)).join('')); private arrows = [h('button', 'ar l', ARROW('l'), { 'aria-label': 'Earlier', tabindex: '-1' }), h('button', 'ar r', ARROW('r'), { 'aria-label': 'Later', tabindex: '-1' })]; private backB = h('button', 'quiet', '<span>Back</span>', { 'data-f': '' }); private told = h('p', 'told', '', { 'aria-live': 'polite' }); private start = 0; private h2: HTMLElement;
+  private scroll = h('div', 'scroll'); private strip = h('div', 'strip'); private walker = h('div', 'walker', AGES.map((a) => figure(a, 'a-' + a)).join('')); private arrows = [h('button', 'ar l', ARROW('l'), { 'aria-label': '이전', tabindex: '-1' }), h('button', 'ar r', ARROW('r'), { 'aria-label': '다음', tabindex: '-1' })]; private backB = h('button', 'quiet', '<span>Back</span>', { 'data-f': '' }); private told = h('p', 'told', '', { 'aria-live': 'polite' }); private start = 0; private h2: HTMLElement;
   constructor(private c: Ctx, private done: () => void, private left: () => void) {
-    this.scroll.append(this.strip); const sheet = h('div', 'sheet'), pap = h('div', 'pap'); pap.style.backgroundImage = paperTile(); trim(pap, 44); pap.append(this.scroll, ...this.arrows); sheet.append(pap); const head = h('div', 'head', '<h2 class="cn">Chapters</h2>'), foot = h('div', 'foot'); this.h2 = head.firstElementChild as HTMLElement; foot.append(this.backB, this.told);
+    this.scroll.append(this.strip); const sheet = h('div', 'sheet'), pap = h('div', 'pap'); pap.style.backgroundImage = paperTile(); trim(pap, 44); pap.append(this.scroll, ...this.arrows); sheet.append(pap); const head = h('div', 'head', '<h2 class="cn">장</h2>'), foot = h('div', 'foot'); this.h2 = head.firstElementChild as HTMLElement; foot.append(this.backB, this.told);
     this.el.append(h('div', 'wash'), head, sheet, foot); this.backB.onclick = () => { this.c.host.sound('back'); this.done(); };
     this.arrows.forEach((b, i) => (b.onclick = () => { this.c.host.sound('page'); this.scroll.scrollBy({ left: (i ? 1 : -1) * this.scroll.clientWidth * 0.7, behavior: this.c.calm() ? 'auto' : 'smooth' }); }));
     this.scroll.addEventListener('scroll', () => this.ends(), { passive: true }); this.scroll.addEventListener('wheel', (e) => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && this.el.classList.contains('wide')) { this.scroll.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
@@ -21,10 +22,10 @@ export class Almanac implements Panel {
   private ends() { const s = this.scroll, over = s.scrollWidth - s.clientWidth; this.el.classList.toggle('wide', over > 4); this.arrows[0].disabled = s.scrollLeft < 4; this.arrows[1].disabled = s.scrollLeft > over - 4; }
   /** Rebuild from the shell's progress; `at` is the column to stand in. `wander`: the same strip, asked another question. Then a press on a chapter means the place and not its story, and how long it once took is nobody's business. */
   fill(at: number, wander = false) {
-    this.h2.textContent = wander ? 'Where to wander?' : 'Chapters'; this.el.setAttribute('aria-label', this.h2.textContent); this.wander = wander;
+    this.h2.textContent = wander ? '어디를 거닐까?' : '장'; this.el.setAttribute('aria-label', this.h2.textContent); this.wander = wander;
     const { levels, progress } = this.c.host; this.start = at; this.strip.replaceChildren(); const n = levels.length;
     levels.forEach((l, i) => {
-      const open = i <= progress.unlocked, done = !!progress.done[l.id], col = h('div', 'ch' + (open ? '' : ' no')), go = h('button', 'go', `<span class="num">${words(i + 1)}</span>${moon(phaseOf(i, n))}` + (open ? `<span class="t"><span>${esc(l.title)}</span></span><span class="y">${yearLine(l.year)}</span>${progress.done[l.id]?.secs && !wander ? `<span class="tm" aria-hidden="true">${span(progress.done[l.id].secs)}</span>` : ''}` : ''), { 'aria-label': open ? `Chapter ${words(i + 1)}. ${l.title}. ${l.year.replace(/\.$/, '')}${wander ? '. Wander there' : done ? '. Finished' : ''}` : `Chapter ${words(i + 1)}, not reached yet` }); // locked: only the number and an empty disc
+      const open = i <= progress.unlocked, done = !!progress.done[l.id], col = h('div', 'ch' + (open ? '' : ' no')), go = h('button', 'go', `<span class="num">${i + 1}</span>${moon(phaseOf(i, n))}` + (open ? `<span class="t"><span>${esc(ko(l.title))}</span></span><span class="y">${yearLine(ko(l.year))}</span>${progress.done[l.id]?.secs && !wander ? `<span class="tm" aria-hidden="true">${span(progress.done[l.id].secs)}</span>` : ''}` : ''), { 'aria-label': open ? `${i + 1}장. ${ko(l.title)}. ${ko(l.year).replace(/\.$/, '')}${wander ? '. 여기로 거닐기' : done ? '. 마침' : ''}` : `${i + 1}장. 아직 이르지 못함` }); // locked: only the number and an empty disc
       col.dataset.i = go.dataset.i = String(i); go.disabled = !open; if (open) { go.dataset.f = ''; go.onclick = () => { this.c.host.sound('press'); if (!wander) this.c.host.begin(i); else { this.c.host.freePlay(i); this.left(); } }; } col.append(go);
       this.strip.append(col);
     });

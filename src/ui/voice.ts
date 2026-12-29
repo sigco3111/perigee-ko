@@ -7,6 +7,7 @@ import { figure, gesture } from './glyphs.ts';
 import { esc, h, typo, type Box, type Ctx, type Wait } from './core.ts';
 import { cost, cross, onWorld, spots } from './scene.ts';
 import { forDevice, gestureOf, type Device, type Gesture } from './verbs.ts';
+import { ko } from './ko.ts';
 
 interface Line { text: string; ebba: boolean; slow: boolean; done?: () => void }
 const PROMPT_SECS = 25;
@@ -17,7 +18,7 @@ export class Voice {
   constructor(private c: Ctx, /** told what the prompt on screen is about, so that the control in question can come forward */ private about: (g: Gesture | null) => void) { c.root.append(this.el, this.hintEl, this.live); addEventListener('resize', () => { if (this.shown !== null) this.print(); if (this.cur) this.place(this.cur, true); }); }
 
   say(lines: string[], opt: { speaker?: 'moon' | 'ebba'; slow?: boolean } = {}): Promise<void> {
-    const ls = lines.map((s) => s.trim()).filter(Boolean); if (!ls.length) return Promise.resolve();
+    const ls = lines.map((s) => ko(s.trim())).filter(Boolean); if (!ls.length) return Promise.resolve();
     return new Promise((done) => { ls.forEach((text, i) => this.queue.push({ text, ebba: opt.speaker === 'ebba', slow: !!opt.slow, done: i === ls.length - 1 ? done : undefined })); if (!this.running) void this.run(); });
   }
   private async run() {
@@ -89,7 +90,7 @@ export class Voice {
   }
   private giveWay() { this.asked = false; this.settle(); }
   private renew() { if (this.shown === null) return; this.life?.end(); const l = (this.life = this.c.clock.wait(PROMPT_SECS)); void l.p.then(() => { if (this.life === l && this.shown !== null && this.shown === this.want) this.hint(null); }); }
-  private print() { this.dev = this.c.device(); const t = this.shown!, g = gestureOf(t, this.dev); this.hintEl.innerHTML = (g ? gesture(g, this.dev) : '') + `<p>${esc(typo(forDevice(t, this.dev)))}</p>`;
+  private print() { this.dev = this.c.device(); const t = this.shown!, g = gestureOf(t, this.dev); this.hintEl.innerHTML = (g ? gesture(g, this.dev) : '') + `<p>${esc(typo(forDevice(ko(t), this.dev)))}</p>`;
     // The slip is cut to its longest line, not to the measure; and in two narrower ways, of a line or two more, for a low window where a long strip would lie across the whole world.
     const e = this.hintEl, q = e.lastElementChild as HTMLElement, r = document.createRange(); r.selectNodeContents(q); let n = 0, all = 0; this.cuts = [];
     for (let i = 0; i < 3; i++) {
