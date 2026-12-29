@@ -9,8 +9,8 @@ import { ko } from './ko.ts';
 const AGES: Age[] = ['child', 'youth', 'woman', 'elder', 'old'];
 export const ageAt = (index: number): Age => (index < 3 ? 'child' : index < 6 ? 'youth' : index < 9 ? 'woman' : index < 11 ? 'elder' : 'old');
 export class Almanac implements Panel {
-  el = h('section', 'screen modal alm night', '', { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Chapters' }); cur: HTMLElement | null = null;
-  private scroll = h('div', 'scroll'); private strip = h('div', 'strip'); private walker = h('div', 'walker', AGES.map((a) => figure(a, 'a-' + a)).join('')); private arrows = [h('button', 'ar l', ARROW('l'), { 'aria-label': '이전', tabindex: '-1' }), h('button', 'ar r', ARROW('r'), { 'aria-label': '다음', tabindex: '-1' })]; private backB = h('button', 'quiet', '<span>Back</span>', { 'data-f': '' }); private told = h('p', 'told', '', { 'aria-live': 'polite' }); private start = 0; private h2: HTMLElement;
+  el = h('section', 'screen modal alm night', '', { role: 'dialog', 'aria-modal': 'true', 'aria-label': '장' }); cur: HTMLElement | null = null;
+  private scroll = h('div', 'scroll'); private strip = h('div', 'strip'); private walker = h('div', 'walker', AGES.map((a) => figure(a, 'a-' + a)).join('')); private arrows = [h('button', 'ar l', ARROW('l'), { 'aria-label': '이전', tabindex: '-1' }), h('button', 'ar r', ARROW('r'), { 'aria-label': '다음', tabindex: '-1' })]; private backB = h('button', 'quiet', '<span>뒤로</span>', { 'data-f': '' }); private told = h('p', 'told', '', { 'aria-live': 'polite' }); private start = 0; private h2: HTMLElement;
   constructor(private c: Ctx, private done: () => void, private left: () => void) {
     this.scroll.append(this.strip); const sheet = h('div', 'sheet'), pap = h('div', 'pap'); pap.style.backgroundImage = paperTile(); trim(pap, 44); pap.append(this.scroll, ...this.arrows); sheet.append(pap); const head = h('div', 'head', '<h2 class="cn">장</h2>'), foot = h('div', 'foot'); this.h2 = head.firstElementChild as HTMLElement; foot.append(this.backB, this.told);
     this.el.append(h('div', 'wash'), head, sheet, foot); this.backB.onclick = () => { this.c.host.sound('back'); this.done(); };

@@ -22,8 +22,9 @@ export const eun_neun = (w: string) => w + josa(w, '은', '는');
 /** 을/를 */
 export const eul_reul = (w: string) => w + josa(w, '을', '를');
 
-const NAMES: Record<string, string> = { Ebba: '에바', Flora: '플로라', Signe: '시네' };
-const nm = (s: string) => NAMES[s] ?? s;
+const NAMES: Record<string, string> = { ebba: '에바', flora: '플로라', signe: '시네' };
+const nm = (s: string) => NAMES[s.toLowerCase()] ?? s;
+const cap = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 
 /** One English sentence in, one Korean sentence out. Anything already Korean, or not in the book, comes back as it was. */
 export const KO: Record<string, string> = {
@@ -98,6 +99,7 @@ export const KO: Record<string, string> = {
  "Signe’s lamp": "시네의 등불",
  "Signe's lamp": "시네의 등불",
  "The lighthouse": "등대",
+ "the boat": "배", "the whale": "고래", "the wheel": "수문 바퀴", "the raft": "뗏목", "the hearth": "화롯불", "the fire": "화롯불", "the lighthouse": "등대",
  "Flora’s boat": "플로라의 배",
  "Flora's boat": "플로라의 배",
  "Lower raft": "아래 뗏목",
@@ -344,8 +346,16 @@ export const KO: Record<string, string> = {
  "None of them are for me. It's lovely.": "그중 나를 위한 것은 하나도 없다. 참 아름답다.",
  "That's Flora, coming by the low road.": "낮은 길로 오는 저건 플로라다.",
  "I'm a long way off now.": "나는 이제 아주 멀리 있다.",
- "Twice a day, the sea still gets up to look.": "하루에 두 번, 바다는 아직 일어나 나를 본다."
+ "Twice a day, the sea still gets up to look.": "하루에 두 번, 바다는 아직 일어나 나를 본다.",
+ "Send the moon further away. So near, the waves run over the quay.": "달을 더 멀리 보내라. 이렇게 가까우면 파도가 부두를 넘는다.",
+ "Only the raft goes up to the wheel. High water lifts it, but the gate is open, and the yard lamp will go out.": "수문 바퀴까지 올라가는 것은 뗏목뿐이다. 만조가 뗏목을 들어 올리지만, 문이 열려 있어 마당 등불이 꺼질 것이다.",
+ "Only the raft goes up to the wheel. Drag the moon over the town, and the sea lifts it.": "수문 바퀴까지 올라가는 것은 뗏목뿐이다. 달을 마을 위로 끌어가면 바다가 뗏목을 들어 올린다.",
+ "The raft lies too low. Drag the moon over the town, and the sea lifts it.": "뗏목이 너무 낮다. 달을 마을 위로 끌어가면 바다가 뗏목을 들어 올린다.",
+ "High water lifts the raft. But the gate is open, and the yard lamp will go out.": "만조가 뗏목을 들어 올린다. 하지만 문이 열려 있어 마당 등불이 꺼질 것이다."
 };
+
+/** The same book again, with the two kinds of apostrophe read as one: the English in the code uses both. */
+const FLAT = new Map<string, string>(Object.entries(KO).map(([k, v]) => [k.replace(/[’‘]/g, "'"), v]));
 
 /** Sentences the game fills with a name or a place before they reach here. */
 const RULES: [RegExp, (m: RegExpMatchArray) => string][] = [
@@ -356,14 +366,14 @@ const RULES: [RegExp, (m: RegExpMatchArray) => string][] = [
   [/^The gate is shut\. Send (Ebba|Flora) to the wheel on the wall\.$/, (m) => `성문이 닫혀 있다. ${nm(m[1])}를 벽 위 수문 바퀴로 보내라.`],
   [/^Send (Ebba|Flora) out of the yard first\. The gate is open, and high water would fill it\.$/, (m) => `먼저 ${nm(m[1])}를 마당 밖으로 보내라. 문이 열려 있어 만조가 마당을 채울 것이다.`],
   [/^Send (Ebba|Flora) to shut the gate first\. High water would fill the yard\.$/, (m) => `먼저 ${nm(m[1])}를 보내 문을 닫아라. 만조가 마당을 채울 것이다.`],
-  [/^The tide that opens (Ebba|Flora)'s road would (.+)\.$/, (m) => `${nm(m[1])}의 길을 여는 조수는 ${m[2]}에 닿을 것이다.`],
+  [/^The tide that opens (Ebba|Flora)'s road would (.+)\.$/, (m) => `${nm(m[1])}의 길을 여는 조수는 다른 곳에도 닿을 것이다.`],
 ];
 
 export function ko(text: string): string {
-  const s = text;
-  const hit = KO[s];
+  const s = text, plain = s.replace(/[’‘]/g, "'");
+  const hit = KO[s] ?? FLAT.get(plain) ?? (plain.startsWith('the ') ? FLAT.get(cap(plain.slice(4))) : undefined) ?? (nm(s) !== s ? nm(s) : undefined);
   if (hit) return hit;
-  for (const [re, say] of RULES) { const m = s.match(re); if (m) return say(m); }
+  for (const [re, say] of RULES) { const m = plain.match(re); if (m) return say(m); }
   return s;
 }
 

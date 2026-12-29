@@ -9,8 +9,8 @@ import { cap, esc, h, handOver, letWheelThrough, words, type Box, type Ctx, type
 import { behind, clearOf, cost, cross, disc, edgeAt, inPicture, onWorld, rings, spots } from './scene.ts';
 import type { Gesture } from './verbs.ts';
 
-import { ko } from './ko.ts';
-const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v)), NTH = '첫 번째 두 번째 세 번째 네 번째 다섯 번째 여섯 번째 일곱 번째 여덟 번째 아홉 번째 열 번째'.split(' ');
+import { i_ga, ko } from './ko.ts';
+const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v)), NTH = '첫|두|세|네|다섯|여섯|일곱|여덟|아홉|열'.split('|').map((w) => `${w} 번째`);
 const boxOf = (...es: Element[]): Box => { const q = es.map((e) => e.getBoundingClientRect()); return { left: Math.min(...q.map((r) => r.left)), top: Math.min(...q.map((r) => r.top)), right: Math.max(...q.map((r) => r.right)), bottom: Math.max(...q.map((r) => r.bottom)) }; };
 const MOON = 'M.2-7.6C4.4-7.6 7.6-4.4 7.6-.1 7.6 4.2 4.3 7.6 0 7.6-4.3 7.6-7.6 4.2-7.6 0-7.6-4.3-4.2-7.6 .2-7.6Z', POINT = 'M13.4-5.9C15.2-3.6 15.8-1.4 15.7 .3 15.6 2.2 14.8 4.2 13.2 6.1L21.4 .2Z';
 export class Hud {
@@ -57,7 +57,7 @@ export class Hud {
   /** Nothing goes out in silence. Those that went together are named in one breath, and one that burns again is not spoken of any more. */
   private lost() {
     const w = this.c.host.world, L = [...this.gone].sort((a, b) => a - b).map((i) => ko((w && lampName(w, w.def.lamps[i]?.id)) || `${NTH[i] ?? '마지막'} 등불`)); if (!L.length) { this.say(null); return; } // (by the names the help calls them)
-    const t = `${L.join(', ')} 등불이 꺼졌어요.`; this.say(t, 5.5); this.news.textContent = t;
+    const last = L.pop() ?? ''; const t = `${[...L, i_ga(last)].join(', ')} 꺼졌어요.`; this.say(t, 5.5); this.news.textContent = t;
   }
   wake() { this.idle = 0; this.el.classList.remove('rest'); }
   show(on: boolean) {

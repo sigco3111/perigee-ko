@@ -9,8 +9,9 @@ import type { Game } from './game.ts';
 import type { Guide } from './guide.ts';
 import type { Renderer } from '../render/renderer.ts';
 import { Marks } from './marks.ts';
+import { ko } from '../ui/ko.ts';
 
-const NAMES: Record<string, string> = { ebba: 'Ebba', flora: 'Flora' }, NTH = 'First Second Third Fourth Fifth Sixth Seventh Eighth Ninth Tenth Eleventh Twelfth'.split(' ');
+const NAMES: Record<string, string> = { ebba: '에바', flora: '플로라' }, NTH = '첫|두|세|네|다섯|여섯|일곱|여덟|아홉|열|열한|열두'.split('|').map((w) => `${w} 번째`);
 /** Something she can be sent to, as an upright of some thickness: from `lo` to `hi` above the sphere's surface, `half` to either side. `last`: gives way to its neighbours. */
 interface Thing { id: string; at: V3; lo: number; hi: number; half: number; last: number }
 /** A picture that has been: through what lens, what stood in it, the marks on it, the moon, and the ring of the help. */
@@ -257,9 +258,9 @@ export class Hands {
   walker(i: number) { const w = this.g.world.walkers; if (w.length > 1 && !this.aside) this.g.selectWalker(w[i < 0 ? (this.g.world.active + 1) % w.length : Math.min(i, w.length - 1)].id); }
   /** The chapter may have a name for it. If not, lamps are counted as they are along the top of the screen, and the rest only when there are several. */
   private label(id: string): string {
-    const w = this.g.world, D = w.def, nth = (a: { id: string; name?: string }[] | undefined, word: string) => { const i = a?.findIndex((x) => x.id === id) ?? -1; return i < 0 ? '' : a![i].name ?? (a!.length > 1 ? `${NTH[i] ?? 'Next'} ${word}` : word[0].toUpperCase() + word.slice(1)); };
-    const l: Lamp | undefined = w.lamps.find((x) => x.id === id); if (l) { const d = D.lamps.find((x) => x.id === id), s = d?.name ?? (l.kind === 'light' && w.lamps.filter((x) => x.kind === 'light').length === 1 ? 'The lighthouse' : nth(D.lamps, 'lamp')); return s + (l.lit ? ', lit' : w.saved(l) ? ', kept for last' : ''); }
-    if (id === 'hearth') return 'Home fire'; if (id === 'finish') return 'Where they meet'; if (id[0] === '@') return NAMES[id.slice(1)] ?? ''; return nth(D.boats, 'boat') || nth(D.whales, 'whale') || nth(D.sluices, 'wheel') || nth(D.rafts, 'raft');
+    const w = this.g.world, D = w.def, nth = (a: { id: string; name?: string }[] | undefined, word: string) => { const i = a?.findIndex((x) => x.id === id) ?? -1; return i < 0 ? '' : a![i].name ? ko(a![i].name!) : a!.length > 1 ? `${NTH[i] ?? '마지막'} ${word}` : word; };
+    const l: Lamp | undefined = w.lamps.find((x) => x.id === id); if (l) { const d = D.lamps.find((x) => x.id === id), s = d?.name ? ko(d.name) : (l.kind === 'light' && w.lamps.filter((x) => x.kind === 'light').length === 1 ? '등대' : nth(D.lamps, '등불')); return s + (l.lit ? ', 밝음' : w.saved(l) ? ', 마지막에' : ''); }
+    if (id === 'hearth') return '집 화롯불'; if (id === 'finish') return '만나는 곳'; if (id[0] === '@') return NAMES[id.slice(1)] ?? ''; return nth(D.boats, '배') || nth(D.whales, '고래') || nth(D.sluices, '수문 바퀴') || nth(D.rafts, '뗏목');
   }
 
   // ------------------------------------------------------------ what the interface needs to know about all this

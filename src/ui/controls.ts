@@ -16,7 +16,7 @@ const ROWS: { what: string; how: [string, string, string, string]; from?: number
   { what: '다른 사람 부르기', how: ['그녀나 그 이름을 클릭', '그녀나 그 이름을 누르기', '[1] [2]', '[Y]'], from: 11 },
   { what: '등불 찾기', how: ['왼쪽 위 {lamp} 클릭', '왼쪽 위 {lamp} 누르기', '[Tab]', '범퍼'] },
   { what: '안내 받기', how: ['오른쪽 위 {ask} 클릭', '오른쪽 위 {ask} 누르기', '[H]', '[X]'] },
-  { what: '그림만 보기', how: ['일시정지 메뉴에서', '일시정지 메뉴에서', '[V]', 'View 버튼'] },
+  { what: '그림만 보기', how: ['일시정지 메뉴에서', '일시정지 메뉴에서', '[V]', '뷰 버튼'] },
   { what: '전체 화면', how: ['일시정지 메뉴에서', '일시정지 메뉴에서', '[F]', '일시정지 메뉴에서'], full: true },
   { what: '일시정지', how: ['오른쪽 위 {pause} 클릭', '오른쪽 위 {pause} 누르기', '[Esc] 또는 [P]', 'Start'] },
 ];
